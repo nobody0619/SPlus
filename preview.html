@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tuition ERP Preview</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="loginView" class="card">
+        <h2>Tuition ERP Login (Local Preview)</h2>
+        <label>Email <input id="email" type="email" value="admin@example.com" /></label>
+        <label>Password <input id="password" type="password" value="preview" /></label>
+        <button id="loginBtn">Login</button>
+        <p class="muted">本地预览模式不连接 GAS 后端，仅用于界面检查。</p>
+      </div>
+
+      <div id="mainView" class="hidden">
+        <header>
+          <h2>Tuition ERP</h2>
+          <div><span id="userInfo"></span> <button id="refreshBtn">刷新</button></div>
+        </header>
+
+        <section class="grid2">
+          <div class="card">
+            <h3>学生管理</h3>
+            <input id="stuName" placeholder="学生姓名" />
+            <input id="stuPhone" placeholder="手机号" />
+            <input id="guardianName" placeholder="家长姓名" />
+            <input id="guardianPhone" placeholder="家长手机" />
+            <button id="addStudentBtn">新增学生</button>
+            <div id="students"></div>
+          </div>
+
+          <div class="card">
+            <h3>点名</h3>
+            <input id="attClassId" placeholder="class_id" />
+            <input id="attStudentId" placeholder="student_id" />
+            <input id="attDate" type="date" />
+            <select id="attStatus"><option>PRESENT</option><option>ABSENT</option></select>
+            <button id="markAttendanceBtn">提交点名</button>
+          </div>
+
+          <div class="card">
+            <h3>收款</h3>
+            <input id="payBillId" placeholder="bill_id" />
+            <input id="payAmount" type="number" placeholder="实收金额" />
+            <select id="payMethod"><option>CASH</option><option>TNG</option><option>BANK</option></select>
+            <button id="receivePaymentBtn">确认收款</button>
+            <pre id="receiptBox"></pre>
+          </div>
+
+          <div class="card">
+            <h3>Adjustment Bill</h3>
+            <input id="adjStudentId" placeholder="student_id" />
+            <input id="adjMonth" placeholder="YYYY-MM" />
+            <input id="adjAmount" type="number" placeholder="金额(可负数)" />
+            <button id="adjBtn">开立 Adjustment</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>报表</h3>
+          <input id="reportMonth" placeholder="YYYY-MM" />
+          <button id="reportBtn">加载报表</button>
+          <button class="exportBtn" data-table="Billing">导出收款CSV</button>
+          <button class="exportBtn" data-table="Attendance">导出出席CSV</button>
+          <button class="exportBtn" data-table="Students">导出学生CSV</button>
+          <button class="exportBtn" data-table="AuditLog">导出审计CSV</button>
+          <pre id="reportBox"></pre>
+        </section>
+
+        <section id="adminPanel" class="card hidden">
+          <h3>Admin 面板</h3>
+          <h4>创建老师账号</h4>
+          <input id="newUserName" placeholder="姓名" />
+          <input id="newUserEmail" placeholder="Email" />
+          <input id="newUserPassword" type="password" placeholder="密码" />
+          <select id="newUserRole"><option>teacher</option><option>admin</option></select>
+          <button id="createUserBtn">创建用户</button>
+
+          <h4>FeeRule</h4>
+          <input id="feeClassId" placeholder="class_id" />
+          <input id="feeMonthly" type="number" placeholder="monthly_fee" />
+          <input id="feeDiscount" type="number" step="0.01" placeholder="discount_rate (0~1)" />
+          <input id="feeFrom" type="date" />
+          <input id="feeTo" type="date" />
+          <button id="feeBtn">新增 FeeRule</button>
+
+          <h4>VOID / REFUND</h4>
+          <input id="adminPaymentId" placeholder="payment_id" />
+          <button id="voidBtn">VOID</button>
+          <select id="refundMethod"><option>CASH</option><option>TNG</option><option>BANK</option></select>
+          <button id="refundBtn">REFUND</button>
+          <button id="auditBtn">查看 AuditLog</button>
+          <pre id="adminBox"></pre>
+        </section>
+      </div>
+    </div>
+
+    <script>window.__LOCAL_PREVIEW__ = true;</script>
+    <script src="app.js"></script>
+  </body>
+</html>
