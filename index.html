@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tuition ERP</title>
+    <?!= include('style'); ?>
+    <style>
+      /* Fallback in case style.html is not created correctly in Apps Script */
+      body{margin:0;font-family:Inter,"Noto Sans SC","Microsoft YaHei",Arial,sans-serif;background:#f3f6fb;color:#172b4d}
+      #app{max-width:1160px;margin:0 auto;padding:24px 16px}
+      .card{background:#fff;border:1px solid #dbe4f0;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(15,23,42,.06)}
+      .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+      input,select,button{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1}
+      button{border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer}
+      pre{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;white-space:pre-wrap}
+      .hidden{display:none}
+      .muted{color:#64748b;font-size:12px}
+      .title{margin:0;font-size:28px;font-weight:800}
+      .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+      .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#ecfdf5;color:#166534;font-size:12px}
+      .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .form-grid.one{grid-template-columns:1fr}
+      .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+      .login-card{max-width:520px;margin:24px auto 0}
+      @media (max-width:768px){.form-grid{grid-template-columns:1fr}.title{font-size:24px}}
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="loginView" class="card login-card">
+        <div class="topbar">
+          <div>
+            <h2 class="title">Tuition ERP Login</h2>
+            <p class="muted">内部ERP系统（Teacher/Admin）</p>
+          </div>
+          <span class="badge">Secure Login</span>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="admin@center.com" />
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="请输入密码" />
+          </div>
+        </div>
+        <button id="loginBtn">登录系统</button>
+        <p class="muted">默认管理员密码：ChangeMe123!（初始化后请立刻修改）</p>
+      </div>
+
+      <div id="mainView" class="hidden">
+        <header class="card">
+          <div>
+            <h2 class="title">Tuition ERP Dashboard</h2>
+            <p class="muted">固定月费制度 / 审计可追踪</p>
+          </div>
+          <div class="row" style="min-width: 280px;">
+            <span id="userInfo" class="badge"></span>
+            <button id="refreshBtn">刷新数据</button>
+          </div>
+        </header>
+
+        <section class="grid2">
+          <div class="card">
+            <h3>学生管理</h3>
+            <div class="form-grid">
+              <input id="stuName" placeholder="学生姓名" />
+              <input id="stuPhone" placeholder="手机号" />
+              <input id="guardianName" placeholder="家长姓名" />
+              <input id="guardianPhone" placeholder="家长手机" />
+            </div>
+            <button id="addStudentBtn">新增学生</button>
+            <pre id="students"></pre>
+          </div>
+
+          <div class="card">
+            <h3>点名</h3>
+            <div class="form-grid">
+              <input id="attClassId" placeholder="class_id" />
+              <input id="attStudentId" placeholder="student_id" />
+              <input id="attDate" type="date" />
+              <select id="attStatus"><option>PRESENT</option><option>ABSENT</option></select>
+            </div>
+            <button id="markAttendanceBtn">提交点名</button>
+          </div>
+
+          <div class="card">
+            <h3>收款</h3>
+            <div class="form-grid">
+              <input id="payBillId" placeholder="bill_id" />
+              <input id="payAmount" type="number" placeholder="实收金额" />
+              <select id="payMethod"><option>CASH</option><option>TNG</option><option>BANK</option></select>
+            </div>
+            <button id="receivePaymentBtn">确认收款</button>
+            <pre id="receiptBox"></pre>
+          </div>
+
+          <div class="card">
+            <h3>Adjustment Bill</h3>
+            <div class="form-grid">
+              <input id="adjStudentId" placeholder="student_id" />
+              <input id="adjMonth" placeholder="YYYY-MM" />
+              <input id="adjAmount" type="number" placeholder="金额(可负数)" />
+            </div>
+            <button id="adjBtn">开立 Adjustment</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>报表与导出</h3>
+          <div class="row">
+            <input id="reportMonth" placeholder="YYYY-MM" />
+            <button id="reportBtn">加载报表</button>
+            <button class="exportBtn" data-table="Billing">导出收款CSV</button>
+            <button class="exportBtn" data-table="Attendance">导出出席CSV</button>
+            <button class="exportBtn" data-table="Students">导出学生CSV</button>
+            <button class="exportBtn" data-table="AuditLog">导出审计CSV</button>
+          </div>
+          <pre id="reportBox"></pre>
+        </section>
+
+        <section id="adminPanel" class="card hidden">
+          <h3>Admin 面板</h3>
+
+          <h4>创建老师账号</h4>
+          <div class="form-grid">
+            <input id="newUserName" placeholder="姓名" />
+            <input id="newUserEmail" placeholder="Email" />
+            <input id="newUserPassword" type="password" placeholder="密码" />
+            <select id="newUserRole"><option>teacher</option><option>admin</option></select>
+          </div>
+          <button id="createUserBtn">创建用户</button>
+
+          <h4>FeeRule</h4>
+          <div class="form-grid">
+            <input id="feeClassId" placeholder="class_id" />
+            <input id="feeMonthly" type="number" placeholder="monthly_fee" />
+            <input id="feeDiscount" type="number" step="0.01" placeholder="discount_rate (0~1)" />
+            <input id="feeFrom" type="date" />
+            <input id="feeTo" type="date" />
+          </div>
+          <button id="feeBtn">新增 FeeRule</button>
+
+          <h4>VOID / REFUND</h4>
+          <div class="row">
+            <input id="adminPaymentId" placeholder="payment_id" />
+            <button id="voidBtn">VOID</button>
+            <select id="refundMethod"><option>CASH</option><option>TNG</option><option>BANK</option></select>
+            <button id="refundBtn">REFUND</button>
+            <button id="auditBtn">查看 AuditLog</button>
+          </div>
+          <pre id="adminBox"></pre>
+        </section>
+      </div>
+    </div>
+
+    <?!= include('app'); ?>
+  </body>
+</html>
