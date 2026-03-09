@@ -112,3 +112,23 @@
 3. 该页面为**纯前端本地预览模式**（不连接 GAS 后端），用于检查 UI 是否正常加载。
 
 正式功能请以 Apps Script Web App 部署地址（`/exec`）为准。
+
+## 10) PDF 试卷自动切题（40题输出40张图）
+
+仓库提供 `split_exam_pdf.py`，可按题号把一份 PDF 试卷自动切成单题图片，并支持跨页题目自动拼接。
+
+### 安装依赖
+
+```bash
+pip install pymupdf pillow
+```
+
+### 使用示例
+
+```bash
+python split_exam_pdf.py exam.pdf --count 40 --out-dir questions
+```
+
+输出文件默认命名为：`q01.png ... q40.png`（识别到的题号会输出）。
+
+> 提示：该脚本依赖 PDF 的可提取文本层来识别题号（如 `1.` / `1、` / `第1题`）。若 PDF 是纯扫描图，可先 OCR 后再切题，或改造脚本接入 OCR。
